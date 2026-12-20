@@ -14,7 +14,20 @@ import {
 } from "lucide-react";
 import { listEnquiries, type Enquiry } from "@/lib/enquiryApi";
 
-const PER_PAGE = 10;
+const PER_PAGE = 8;
+
+// Builds [1, "...", 4, 5, 6, "...", 12] style page lists
+function pageList(current: number, total: number): (number | "...")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "...")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("...");
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push("...");
+  pages.push(total);
+  return pages;
+}
 
 function when(iso: string) {
   const d = new Date(iso);
@@ -83,7 +96,13 @@ export default function EnquiriesPage() {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, totalPages);
-  const shown = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const startIndex = (current - 1) * PER_PAGE;
+  const shown = filtered.slice(startIndex, startIndex + PER_PAGE);
+
+  function goTo(p: number) {
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   return (
     <div>
@@ -194,26 +213,63 @@ export default function EnquiriesPage() {
         </table>
       </div>
 
-      {totalPages > 1 && (
-        <div className="mt-5 flex items-center justify-between">
-          <button
-            onClick={() => setPage(current - 1)}
-            disabled={current === 1}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
-          >
-            <ChevronLeft className="h-4 w-4" /> Previous
-          </button>
-          <span className="text-xs text-slate-500">
-            Page <b className="text-slate-900">{current}</b> of{" "}
-            <b className="text-slate-900">{totalPages}</b>
-          </span>
-          <button
-            onClick={() => setPage(current + 1)}
-            disabled={current === totalPages}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
-          >
-            Next <ChevronRight className="h-4 w-4" />
-          </button>
+      {/* Pagination (only shown when there is more than one page) */}
+      {!loading && totalPages > 1 && (
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <p className="text-xs text-slate-500">
+            Showing <b className="text-slate-900">{startIndex + 1}</b> to{" "}
+            <b className="text-slate-900">
+              {Math.min(startIndex + PER_PAGE, filtered.length)}
+            </b>{" "}
+            of <b className="text-slate-900">{filtered.length}</b> enquiries
+          </p>
+
+          <nav aria-label="Pagination" className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => goTo(current - 1)}
+              disabled={current === 1}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Previous</span>
+            </button>
+
+            {pageList(current, totalPages).map((p, i) =>
+              p === "..." ? (
+                <span
+                  key={`dots-${i}`}
+                  className="px-1.5 text-sm text-slate-400"
+                >
+                  …
+                </span>
+              ) : (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => goTo(p)}
+                  aria-current={p === current ? "page" : undefined}
+                  className={`h-9 min-w-9 rounded-xl px-3 text-sm font-semibold transition ${
+                    p === current
+                      ? "bg-yellow-400 text-slate-900 shadow-xs"
+                      : "border border-slate-200 bg-white text-slate-600 hover:border-yellow-300 hover:bg-yellow-50 hover:text-slate-900"
+                  }`}
+                >
+                  {p}
+                </button>
+              ),
+            )}
+
+            <button
+              type="button"
+              onClick={() => goTo(current + 1)}
+              disabled={current === totalPages}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </nav>
         </div>
       )}
 
