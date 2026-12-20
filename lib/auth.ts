@@ -31,3 +31,8 @@ export function signup(name: string, email: string, password: string) {
 export function logout() {
   localStorage.removeItem(TOKEN_KEY);
 }
+
+export function logoutAndGoToLogin() {
+  logout();
+  window.location.assign("/login");
+}

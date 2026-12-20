@@ -9,16 +9,12 @@ import {
   FileText,
   Briefcase,
   Layers,
-  Inbox,
-  MessageSquare,
-  Users,
   Menu,
   X,
   ExternalLink,
   LogOut,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { logout } from "@/lib/auth";
+import { logoutAndGoToLogin } from "@/lib/auth";
 import AuthGuard from "@/components/auth/AuthGuard";
 
 const links = [
@@ -26,17 +22,13 @@ const links = [
   { href: "/dashboard/blogs", label: "Blogs", icon: FileText },
   { href: "/dashboard/services", label: "Services", icon: Layers },
   { href: "/dashboard/jobs", label: "Jobs", icon: Briefcase },
-  { href: "/dashboard/applications", label: "Applications", icon: Inbox },
-  { href: "/dashboard/enquiries", label: "Enquiries", icon: MessageSquare },
-  { href: "/dashboard/users", label: "Users", icon: Users },
+  { href: "/dashboard/enquiries", label: "Enquiries", icon: Briefcase },
 ];
 
-// TODO (API): replace with the logged-in user's name and role
 const user = { name: "Admin User", role: "admin" };
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
   return (
     <div className="flex h-full flex-col">
       <div className="px-6 py-6">
@@ -72,7 +64,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="space-y-3 border-t border-slate-100 p-4">
         <a
-          href={process.env.NEXT_PUBLIC_SITE_URL ?? "/"}
+          href={"https://lemontechnepal.com/"}
           className="flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
         >
           <ExternalLink className="h-3.5 w-3.5" /> View website
@@ -91,9 +83,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <button
           type="button"
           onClick={() => {
-            logout();
             onNavigate?.();
-            router.push("/login");
+            logoutAndGoToLogin();
           }}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
         >

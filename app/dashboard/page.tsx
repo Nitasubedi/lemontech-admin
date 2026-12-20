@@ -22,7 +22,7 @@ const fadeUp: Variants = {
     y: 0,
     transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
   },
-}; 
+};
 
 const stats = [
   {
@@ -31,18 +31,18 @@ const stats = [
     icon: FileText,
     href: "/dashboard/blogs",
   },
-  { label: "Open jobs", value: "4", icon: Briefcase, href: "/dashboard/jobs" },
+  { label: "Open jobs", value: "4", icon: Briefcase, href: "" },
   {
     label: "New applications",
     value: "7",
     icon: Inbox,
-    href: "/dashboard/applications",
+    href: "",
   },
   {
     label: "Unread enquiries",
     value: "3",
     icon: MessageSquare,
-    href: "/dashboard/enquiries",
+    href: "",
   },
 ];
 
