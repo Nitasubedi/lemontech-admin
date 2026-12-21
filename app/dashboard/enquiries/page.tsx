@@ -84,6 +84,18 @@ export default function EnquiriesPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [selected]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
@@ -275,25 +287,27 @@ export default function EnquiriesPage() {
 
       <AnimatePresence>
         {selected && (
-          <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+          >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelected(null)}
-              className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm"
-            />
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto bg-white p-7 shadow-xl"
+              role="dialog"
+              aria-modal="true"
+              initial={{ opacity: 0, y: 28, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200/80 bg-[#fcfcfd] p-7 shadow-2xl sm:p-8"
             >
               <button
                 onClick={() => setSelected(null)}
                 aria-label="Close"
-                className="absolute right-4 top-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -301,11 +315,11 @@ export default function EnquiriesPage() {
               <span className="text-xs font-bold uppercase tracking-widest text-yellow-600">
                 Enquiry
               </span>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight">
+              <h2 className="mt-1 pr-8 text-2xl font-extrabold tracking-tight text-slate-900">
                 {selected.name || "Unknown sender"}
               </h2>
               {selected.subject && (
-                <span className="mt-2 inline-block rounded-full bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-800">
+                <span className="mt-2 inline-block rounded-full border border-yellow-200 bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-800">
                   {selected.subject}
                 </span>
               )}
@@ -334,27 +348,35 @@ export default function EnquiriesPage() {
                 </p>
               </div>
 
-              <div className="mt-6 rounded-2xl border border-slate-200/80 bg-[#fcfcfd] p-5">
+              <div className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-5">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Message
                 </p>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+                <p className="mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
                   {selected.message}
                 </p>
               </div>
 
-              <a
-                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(selected.email)}&su=${encodeURIComponent(
-                  `Re: ${selected.subject || "Your enquiry"}`,
-                )}&body=${encodeURIComponent(`Hi ${selected.name || ""},\n\nThank you for contacting Lemon Tech Nepal.\n\n`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800"
-              >
-                <Mail className="h-4 w-4" /> Reply with Gmail
-              </a>
-            </motion.aside>
-          </>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(selected.email)}&su=${encodeURIComponent(
+                    `Re: ${selected.subject || "Your enquiry"}`,
+                  )}&body=${encodeURIComponent(`Hi ${selected.name || ""},\n\nThank you for contacting Lemon Tech Nepal.\n\n`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800"
+                >
+                  <Mail className="h-4 w-4" /> Reply with Gmail
+                </a>
+                <button
+                  onClick={() => setSelected(null)}
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

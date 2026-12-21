@@ -13,6 +13,7 @@ import {
   X,
   ExternalLink,
   LogOut,
+  MessageSquare,
 } from "lucide-react";
 import { logoutAndGoToLogin } from "@/lib/auth";
 import AuthGuard from "@/components/auth/AuthGuard";
@@ -20,9 +21,8 @@ import AuthGuard from "@/components/auth/AuthGuard";
 const links = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/blogs", label: "Blogs", icon: FileText },
-  { href: "/dashboard/services", label: "Services", icon: Layers },
   { href: "/dashboard/jobs", label: "Jobs", icon: Briefcase },
-  { href: "/dashboard/enquiries", label: "Enquiries", icon: Briefcase },
+  { href: "/dashboard/enquiries", label: "Enquiries", icon: MessageSquare },
 ];
 
 const user = { name: "Admin User", role: "admin" };
@@ -64,7 +64,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="space-y-3 border-t border-slate-100 p-4">
         <a
-          href={"https://lemontechnepal.com/"}
+          href="https://lemontechnepal.com/"
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
         >
           <ExternalLink className="h-3.5 w-3.5" /> View website
