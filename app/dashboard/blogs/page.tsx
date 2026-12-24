@@ -199,13 +199,27 @@ export default function BlogsPage() {
             {shown.map((b) => (
               <tr key={b.slug} className="hover:bg-yellow-50/40">
                 <td className="px-5 py-4">
-                  <div className="flex items-center gap-2">
-                    <p className="font-bold text-slate-900">{b.title}</p>
-                    {b.featured && (
-                      <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-500" />
+                  <div className="flex items-center gap-3">
+                    {b.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={b.imageUrl}
+                        alt=""
+                        className="h-11 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
+                      />
+                    ) : (
+                      <div className="h-11 w-16 shrink-0 rounded-lg bg-slate-100" />
                     )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-bold text-slate-900">{b.title}</p>
+                        {b.featured && (
+                          <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-500" />
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500">/{b.slug}</p>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500">/{b.slug}</p>
                 </td>
                 <td className="px-5 py-4">
                   <span className="rounded-full bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-800">

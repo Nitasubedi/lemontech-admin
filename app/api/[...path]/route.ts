@@ -17,7 +17,7 @@ async function proxy(
   const res = await fetch(url, {
     method: req.method,
     headers,
-    body: ["GET", "HEAD"].includes(req.method) ? undefined : await req.text(),
+    body: ["GET", "HEAD"].includes(req.method) ? undefined : await req.arrayBuffer(),
     cache: "no-store",
   });
 

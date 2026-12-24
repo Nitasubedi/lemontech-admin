@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { createBlog, updateBlog, type Blog } from "@/lib/blogApi";
 
@@ -41,7 +39,6 @@ const field =
 const label = "mb-1.5 block text-sm font-semibold text-slate-800";
 
 export default function BlogForm({ initial }: { initial?: Blog }) {
-  const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!initial);
@@ -62,6 +59,7 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
   const [tags, setTags] = useState(initial?.tags?.join(", ") ?? "");
   const [content, setContent] = useState(initial?.content?.join("\n\n") ?? "");
   const [featured, setFeatured] = useState(initial?.featured ?? false);
+  const [image, setImage] = useState(initial?.imageUrl ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -85,6 +83,7 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
       date: formatDate(date),
       author: { name: authorName.trim(), role: authorRole.trim() },
       featured,
+      imageUrl: image.trim() || undefined,
       tags: tags
         .split(",")
         .map((t) => t.trim())
@@ -99,7 +98,7 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
       } else {
         await createBlog(payload);
       }
-      router.push("/dashboard/blogs");
+      window.location.href = "/dashboard/blogs";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
       setSaving(false);
@@ -233,6 +232,27 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
         />
       </div>
 
+      <div>
+        <label className={label}>Image URL (optional)</label>
+        <input
+          className={field}
+          type="url"
+          value={image}
+          placeholder="https://ik.imagekit.io/lemontech/..."
+          onChange={(e) => setImage(e.target.value)}
+        />
+        {image.trim() && (
+          <div className="mt-3 w-full max-w-xs overflow-hidden rounded-xl border border-slate-200">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={image.trim()}
+              alt="Cover preview"
+              className="h-40 w-full object-cover"
+            />
+          </div>
+        )}
+      </div>
+
       <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
         <input
           type="checkbox"
@@ -258,12 +278,16 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           {initial ? "Save changes" : "Publish blog"}
         </button>
-        <Link
-          href="/dashboard/blogs"
+
+        <button
+          type="button"
+          onClick={() => {
+            window.location.href = "/dashboard/blogs";
+          }}
           className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
         >
           Cancel
-        </Link>
+        </button>
       </div>
     </form>
   );

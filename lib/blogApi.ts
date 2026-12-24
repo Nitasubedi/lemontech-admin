@@ -11,6 +11,7 @@ export type Blog = {
   date: string;
   author: { name: string; role: string };
   featured: boolean;
+  imageUrl?: string;
   tags: string[];
   content: string[];
 };
@@ -56,7 +57,7 @@ export function createBlog(input: Blog) {
 
 export function updateBlog(slug: string, input: Blog) {
   return request<unknown>(`/blogs/${encodeURIComponent(slug)}`, {
-    method: "PUT", // change to "PATCH" if Swagger says so
+    method: "PUT", 
     body: JSON.stringify(input),
   });
 }
