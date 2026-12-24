@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { createBlog, updateBlog, type Blog } from "@/lib/blogApi";
 
 const CATEGORIES = ["Web Development", "AEO & SEO", "Digital Marketing"];
@@ -83,7 +83,7 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
       date: formatDate(date),
       author: { name: authorName.trim(), role: authorRole.trim() },
       featured,
-      imageUrl: image.trim() || undefined,
+      imageUrl: image.trim() || null,
       tags: tags
         .split(",")
         .map((t) => t.trim())
@@ -242,13 +242,21 @@ export default function BlogForm({ initial }: { initial?: Blog }) {
           onChange={(e) => setImage(e.target.value)}
         />
         {image.trim() && (
-          <div className="mt-3 w-full max-w-xs overflow-hidden rounded-xl border border-slate-200">
+          <div className="relative mt-3 w-full max-w-xs overflow-hidden rounded-xl border border-slate-200">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image.trim()}
               alt="Cover preview"
               className="h-40 w-full object-cover"
             />
+            <button
+              type="button"
+              onClick={() => setImage("")}
+              aria-label="Remove image"
+              className="absolute right-2 top-2 rounded-lg bg-white/90 p-1.5 text-slate-600 shadow-xs transition hover:text-red-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         )}
       </div>

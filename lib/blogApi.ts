@@ -11,7 +11,7 @@ export type Blog = {
   date: string;
   author: { name: string; role: string };
   featured: boolean;
-  imageUrl?: string;
+  imageUrl?: string | null;
   tags: string[];
   content: string[];
 };
